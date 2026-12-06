@@ -1,0 +1,7 @@
+pid_visit,laterality,split,class
+P0001_v1,L,train,normal
+P0001_v1,R,train,anomalous
+P0002_v1,L,train,normal
+P0002_v1,R,train,normal
+P0003_v2,L,test,anomalous
+P0003_v2,R,test,normal
