@@ -10,6 +10,25 @@ Code to go from registered DWI NIfTI volumes to breast-level malignancy scores w
 
 Each breast has two channels, b800 and b0, fed as (b800, b0, b800). Labels are per breast: `normal` (benign) or `anomalous` (malignant).
 
+```mermaid
+flowchart LR
+    A["DWI NIfTI<br/>b0 + b800<br/>+ breast bounding box"] --> B["make_slab_mips.py<br/>reorient, slab MIPs,<br/>L/R crops 224x224"]
+    B --> C["build_dataset.py<br/>train / test,<br/>normal / anomalous"]
+    C --> D1["MIP<br/>slab99s99<br/>ConvNeXt-Tiny"]
+    C --> D2["2.5D<br/>slab4s2<br/>ConvNeXt-Tiny + attention"]
+    C --> D3["3D<br/>slab1s1<br/>r3d_18"]
+    D1 --> E["breast-level<br/>malignancy score"]
+    D2 --> E
+    D3 --> E
+    D1 --> F["gradcam_mip.py<br/>Grad-CAM heatmap"]
+```
+
+| b800 MIP | Heatmap (illustration) |
+|---|---|
+| ![b800 MIP](docs/example_mip_b800.png) | ![heatmap](docs/example_mip_heatmap.png) |
+
+One de-identified exam: the bilateral b800 MIP, and per-breast heatmaps over the two breast crops. The heatmap is for illustration only. It comes from a separate FCDD-based MIP model, not from `gradcam_mip.py` in this package.
+
 ```
 data_prep/
   mip_core.py         MIP / slab MIP / breast crop helpers
